@@ -65,10 +65,21 @@ def run_agent(agent: str, wa_id: str, text: str, name=None) -> str:
 
 @app.get("/webhook")
 def verify():
-    if (request.args.get("hub.mode") == "subscribe"
-            and request.args.get("hub.verify_token") == os.getenv("WHATSAPP_VERIFY_TOKEN")):
+    mode = request.args.get("hub.mode", "")
+    got = (request.args.get("hub.verify_token") or "").strip()
+    expected = (os.getenv("WHATSAPP_VERIFY_TOKEN") or "").strip()
+    if mode == "subscribe" and expected and got == expected:
         return request.args.get("hub.challenge", ""), 200
-    return "forbidden", 403
+    # Say why, so setup problems are easy to spot (the expected token is never shown)
+    if not expected:
+        why = "WHATSAPP_VERIFY_TOKEN is empty on the server. Check .env and restart app.py."
+    elif mode != "subscribe":
+        why = f"hub.mode was {mode!r}, expected 'subscribe'."
+    else:
+        why = (f"token mismatch: received {got!r} ({len(got)} chars), "
+               f"server expects {len(expected)} chars. Check .env and restart app.py.")
+    log.warning("Webhook verify failed: %s", why)
+    return f"forbidden: {why}", 403
 
 
 @app.post("/webhook")
