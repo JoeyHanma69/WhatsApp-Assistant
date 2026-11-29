@@ -40,7 +40,7 @@ def _text(item, stage, now, first_name) -> str:
 def send_due_reminders(now=None) -> list:
     now = data.to_utc(now or data.now_utc())
     stages = sorted(FACTS["reminder_stages"], key=lambda s: s[1])  # smallest window first
-    pnid = os.getenv("ITINERARY_PHONE_NUMBER_ID", "")
+    pnid = os.getenv("ITINERARY_PHONE_NUMBER_ID") or os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
     token = os.getenv("ITINERARY_ACCESS_TOKEN") or os.getenv("WHATSAPP_ACCESS_TOKEN", "")
     sent = []
 

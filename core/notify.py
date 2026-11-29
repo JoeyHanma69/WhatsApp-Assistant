@@ -25,6 +25,6 @@ def notify_owner(agent: str, text: str) -> None:
     if not owner:
         logger.info("[OWNER ALERT] %s", body)
         return
-    pnid = os.getenv(f"{agent.upper()}_PHONE_NUMBER_ID", "")
+    pnid = os.getenv(f"{agent.upper()}_PHONE_NUMBER_ID") or os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
     token = os.getenv(f"{agent.upper()}_ACCESS_TOKEN") or os.getenv("WHATSAPP_ACCESS_TOKEN", "")
     whatsapp.send_text(pnid, owner, body, token)
