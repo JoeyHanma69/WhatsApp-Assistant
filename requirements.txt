@@ -1,0 +1,10 @@
+flask>=3.0
+requests>=2.31
+python-dotenv>=1.0
+gunicorn>=22.0
+pytest>=8.0
+tzdata                # zoneinfo data on Windows
+
+# Optional, only if USE_AI_REPLIES=true
+ollama>=0.3.0         # AI_PROVIDER=ollama
+anthropic>=0.40.0     # AI_PROVIDER=anthropic
